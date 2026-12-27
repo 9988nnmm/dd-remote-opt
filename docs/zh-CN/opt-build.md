@@ -46,3 +46,11 @@
 - 首次设置 Host 时仍需按上游流程设置一个访问密码（Service 依赖它才启动远程），但控制端连接时不会再要求输入。
 - 构建由 `.github/workflows/opt-build.yml` 在 Ubuntu 24.04 runner 上完成：安装 Android SDK 35、NDK 28.2.13676358、CMake 3.22.1，构建内置 Tailscale helper，然后执行 `./gradlew :app:assembleRelease`。
 - 真机测试建议核对：画质统计中的 kbps 是否到达新档位；Wi-Fi / Tailscale 下手感和延迟；控制端重新打开时是否直接出现画面；撤销设备后是否立刻失效。
+
+### 构建记录（本地定制首次构建）
+
+- 构建提交：`b6b993e8`（源码基线 `6a2b2f8c`）；CI 运行 `52135140393`，Ubuntu Runner 上 Host 构建与 Release 均通过。
+- 产物：`DD-Remote-Host-0.4.1-opt1-opt-android.apk`（48.6 MB，versionCode 12，versionName `0.4.1-opt1`，minSdk 33 / targetSdk 35）。
+- APK SHA-256：`16f15f5bb81662aaf50b563dd23cffeb4216bd506fcc157026a67ccdc64ef952`。
+- 签名证书 SHA-256：`24df8d1594d32c97c6d6b7fdbf045aeba25fe784c1d66aacabedd503358cc50e`（与官方证书不同）。
+- 本仓库 CI 只覆盖编译与打包；未在真机上自动验证高码率吞吐、延迟体感与免密重连，需在手机上实测确认。控制端原有 0.4.1 的 `lock.required=false` 流程与空 `X-DD-Unlock` 路径已按源码逐行核对。
