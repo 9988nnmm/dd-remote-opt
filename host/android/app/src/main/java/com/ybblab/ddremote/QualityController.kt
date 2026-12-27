@@ -10,6 +10,8 @@ package com.ybblab.ddremote
  * longer before stepping back up after repeated congestion, so a cellular or relayed link settles
  * at a steady rate instead of oscillating at the ceiling. The viewer can also cap the rate.
  * Android virtual displays are composed at 60 Hz, which is the ceiling.
+ * DD-Remote-Opt: when congestion is detected, lower the bitrate first and keep 60 fps;
+ * only much more severe congestion falls back to lower frame rates.
  */
 internal class QualityController(private val now: () -> Long) {
     data class Level(val fps: Int, val bitrateScale: Double)
@@ -63,7 +65,15 @@ internal class QualityController(private val now: () -> Long) {
     private fun floorLevel() = LEVELS.indexOfFirst { it.fps <= cap }.coerceAtLeast(0)
 
     companion object {
-        val LEVELS = listOf(Level(60, 1.0), Level(45, 0.75), Level(30, 0.55), Level(15, 0.35), Level(10, 0.25), Level(5, 0.18))
+        val LEVELS = listOf(
+            Level(60, 1.0),
+            Level(60, 0.75),
+            Level(60, 0.55),
+            Level(60, 0.35),
+            Level(30, 0.25),
+            Level(15, 0.18),
+            Level(5, 0.12),
+        )
         const val STEP_DOWN_GAP_MS = 1_500L
         const val STEP_UP_QUIET_MS = 20_000L
         const val STEP_UP_MAX_QUIET_MS = 60_000L

@@ -3248,9 +3248,10 @@
     let maxFps = 60, maxKbps = 0;
     if (limitTailcat) { maxFps = 8; maxKbps = 320; }
     else if (relay) { maxFps = 15; maxKbps = 1000; }
-    else if (limitDirect === 1) { maxFps = 30; maxKbps = 2000; }
-    else if (limitDirect === 2) { maxFps = 20; maxKbps = 1000; }
-    else if (limitDirect === 3) { maxFps = 15; maxKbps = 600; }
+    // DD-Remote-Opt: keep 60 fps on a direct link; cut bitrate only when RTT spikes.
+    else if (limitDirect === 1) { maxFps = 60; maxKbps = 2000; }
+    else if (limitDirect === 2) { maxFps = 60; maxKbps = 1000; }
+    else if (limitDirect === 3) { maxFps = 60; maxKbps = 600; }
     const text = JSON.stringify({
       // Adjust the direct stream in place. Changing the preset scale would restart the encoder.
       type: 'quality', preset: limitTailcat ? 'smooth' : qualityPreset,

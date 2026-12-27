@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 ybblab and LanCast contributors
+// SPDX-FileCopyrightText: 2026 ybblab and DD-Remote-Opt contributors
 // SPDX-License-Identifier: Apache-2.0
 
 package com.ybblab.ddremote
@@ -33,4 +33,11 @@ internal object CustomOpt {
 
     /** Frames kept in the cross-viewer application queue; less buffering means fresher video. */
     const val MAX_QUEUED_VIDEO = 4
+
+    /**
+     * A controller on a direct link lowers its own video cap to 30/20/15 fps when WebRTC RTT
+     * spikes. Keep the 60 fps ceiling and let the bitrate cap + host QualityController absorb
+     * the congestion instead, so the picture stays smooth.
+     */
+    const val PRESERVE_60FPS_ON_DIRECT_LIMITS = true
 }

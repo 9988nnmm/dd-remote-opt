@@ -1386,7 +1386,15 @@ class RemoteHttpServer(
                 val nextCap = if (limit > 0) limit.coerceIn(250, CustomOpt.MAX_VIDEO_BITRATE / 1000) * 1000 else Int.MAX_VALUE
                 val bitrateChanged = bitrateCap != nextCap
                 bitrateCap = nextCap
-                val capChanged = quality.setCap(msg.optInt("maxFps", 60))
+                val requestedFps = msg.optInt("maxFps", 60)
+                // DD-Remote-Opt: the official controller lowers its fps cap to 30/20/15 when
+                // WebRTC video RTT spikes on a direct link. Keep 60 fps and honour its bitrate
+                // cap instead; the host's QualityController reduces bitrate first. Relay (15/1000)
+                // and Tailcat (8/320) caps keep their requested frame rate.
+                val fpsCap = if (CustomOpt.PRESERVE_60FPS_ON_DIRECT_LIMITS &&
+                    ((requestedFps in 20..59 && limit >= 1000) || (requestedFps == 15 && limit in 500..700))
+                ) 60 else requestedFps
+                val capChanged = quality.setCap(fpsCap)
                 if (presetChanged || capChanged || bitrateChanged) applyQuality()
             }
             "touch", "tap", "swipe", "scroll", "text", "compose", "key", "keyev" -> session.submitInput(type, msg)
