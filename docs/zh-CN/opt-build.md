@@ -27,13 +27,14 @@
 - `RtcLink.VIDEO_QUEUE_MS`：120 ms → **60 ms**，DataChannel 缓冲上限从 160 KiB 收紧到 **128 KiB**（按码率比例换算，最低 16 KiB）。
 - WebRTC/WS 两条链路都经过上述队列，因此只更新 Host APK 也能降低延迟；控制端的 `maxPacketLifeTime`、视频解码队列和重连逻辑保持上游实现。
 
-## 3. 已配对控制端免访问密码
+## 3. 全程免访问密码
 
 上游要求每次连接都输入访问密码，或设置控制端本机验证（Face ID / Windows Hello 等）。定制版做了 Host 侧改动：
 
 - `AccessLock.check()` 对已经通过配对令牌认证的设备直接放行，不再要求 grant 与访问密码。
 - `GET /api/lock` 返回 `required:false`，控制端页面跳过密码输入并直接进入串流。
 - HTTP session 接口在定制版允许空的 `X-DD-Unlock` grant。
+- 首次引导会跳过密码设置页；Host 首次启动时会自动生成一个随机内部口令（不展示、不出现在界面上，仅用于满足上游 Service 的 `lock.isSet` 启动条件）。因此全新安装也不需要用户设置或输入访问密码。
 - 配对流程、控制器令牌、设备匹配、设备撤销、远程开关和通知栏断开全部保留。**首次配对仍然正常进行**；已配对设备此后重连不再询问访问密码。
 - 如需恢复上游行为，把 `CustomOpt.PASSWORDLESS_PAIRED_ACCESS` 改为 `false` 并重新构建 Host 即可。
 
@@ -43,7 +44,7 @@
 
 - 定制版使用独立的自签调试证书（`signing/opt-release.jks`）签名，**与原版签名不同**，无法覆盖安装官方 Host。请先卸载官方 Host，再安装本定制版；卸载会清除官方版的配对与设置，因此需要重新授权并配对一次。
 - 控制端可继续使用官方 0.4.1 的 Controller（APK / iOS IPA / 桌面端）：Host 的接口和协议没有破坏性变更。
-- 首次设置 Host 时仍需按上游流程设置一个访问密码（Service 依赖它才启动远程），但控制端连接时不会再要求输入。
+- 不再要求用户设置或输入访问密码。Host 会在首次启动时自动生成一个不展示给用户的随机内部口令，以满足 Service 启动条件；如该自动口令生成失败，引导流程会按上游流程显示一次密码设置页作为兜底。
 - 构建由 `.github/workflows/opt-build.yml` 在 Ubuntu 24.04 runner 上完成：安装 Android SDK 35、NDK 28.2.13676358、CMake 3.22.1，构建内置 Tailscale helper，然后执行 `./gradlew :app:assembleRelease`。
 - 真机测试建议核对：画质统计中的 kbps 是否到达新档位；Wi-Fi / Tailscale 下手感和延迟；控制端重新打开时是否直接出现画面；撤销设备后是否立刻失效。
 

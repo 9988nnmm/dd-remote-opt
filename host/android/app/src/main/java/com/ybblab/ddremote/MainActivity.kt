@@ -34,9 +34,11 @@ import com.ybblab.ddremote.update.HostRelease
 import com.ybblab.ddremote.update.HostUpdates
 import com.ybblab.ddremote.ui.theme.RemoteTheme
 import com.ybblab.ddremote.adb.AirModePairingManager.PairingInput
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /**
  * The phone's own pages. A new install walks through the guided setup a step at a page: what the app is,
@@ -69,6 +71,18 @@ class MainActivity : ComponentActivity() {
         // An install set up before the guided setup existed has nothing left to set up.
         if (!app.setupDone && controller.isPaired && runCatching { app.trust.listDevices().isNotEmpty() }.getOrDefault(false)) {
             app.setupDone = true
+        }
+        // DD-Remote-Opt: this build never asks the owner to type an access password.
+        // AccessLock/service startup still needs a password to be set, so provision a random,
+        // unknown one on first launch; controllers use paired tokens + CustomOpt bypass instead.
+        if (CustomOpt.PASSWORDLESS_PAIRED_ACCESS && !app.lock.isSet.value) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                runCatching {
+                    if (!app.lock.isSet.value) {
+                        app.lock.set("Opt-" + UUID.randomUUID().toString().replace("-", "") + "-a1", initialOnly = true)
+                    }
+                }
+            }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -183,9 +197,13 @@ class MainActivity : ComponentActivity() {
                     !setupDone -> when (setupPage) {
                         0 -> WelcomeScreen(onStart = { setupPage = 1 })
                         1 -> accessPage({ setupPage = 0 }, true)
-                        2 -> ConnectionSetupScreen(app, onBack = { setupPage = 1 }, onNext = { setupPage = 3 })
+                        2 -> ConnectionSetupScreen(app, onBack = { setupPage = 1 }, onNext = {
+                            setupPage = if (CustomOpt.PASSWORDLESS_PAIRED_ACCESS) 4 else 3
+                        })
                         3 -> PasswordScreen(app, setup = true, onBack = { setupPage = 2 }, onNext = { setupPage = 4 })
-                        4 -> NotificationSetupScreen(onBack = { setupPage = 3 }, onNext = { setupPage = 5 })
+                        4 -> NotificationSetupScreen(onBack = {
+                            setupPage = if (CustomOpt.PASSWORDLESS_PAIRED_ACCESS) 2 else 3
+                        }, onNext = { setupPage = 5 })
                         else -> ReadyScreen(onBack = { setupPage = 4 }, onOpenApps = { push("apps") },
                             onDone = {
                                 if (passwordSet) {

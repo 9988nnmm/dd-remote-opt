@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 ybblab -->
 
-> **DD-Remote-Opt（本地定制版）**：本项目 fork 自 [ybblab/DD-Remote](https://github.com/ybblab/DD-Remote)（Apache-2.0，上游版本 0.4.1）。定制内容包括：更高码率档位（原画 30 Mbps / 超清 20 Mbps / 高清 12 Mbps / 流畅 5 Mbps）、更短发送队列以降低延迟，以及**已配对控制端免访问密码重连**（配对令牌与撤销机制保留）。安装后无需再在每次连接时输入访问密码；首次配对与首次设置访问密码仍按上游流程。详细改动见 [docs/zh-CN/opt-build.md](docs/zh-CN/opt-build.md)。本定制版使用独立自签证书，安装前需先卸载官方 Host APK，控制器需重新配对一次。
+> **DD-Remote-Opt（本地定制版）**：本项目 fork 自 [ybblab/DD-Remote](https://github.com/ybblab/DD-Remote)（Apache-2.0，上游版本 0.4.1）。定制内容包括：更高码率档位（原画 30 Mbps / 超清 20 Mbps / 高清 12 Mbps / 流畅 5 Mbps）、更短发送队列以降低延迟，以及**全程免访问密码**（引导流程跳过密码页，首次启动自动生成一个不展示给用户的随机内部口令；已配对控制端免访问密码重连，配对令牌与撤销机制保留）。详细改动见 [docs/zh-CN/opt-build.md](docs/zh-CN/opt-build.md)。本定制版使用独立自签证书，安装前需先卸载官方 Host APK，控制器需重新配对一次。
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
