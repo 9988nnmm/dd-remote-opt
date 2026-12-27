@@ -50,8 +50,8 @@
 
 ### 构建记录（本地定制首次构建）
 
-- 构建提交：`b6b993e8`（源码基线 `6a2b2f8c`）；CI 运行 `52135140393`，Ubuntu Runner 上 Host 构建与 Release 均通过。
+- 构建提交：`74268fd5`（源码基线 `6a2b2f8c`）；CI 运行 `52137361968`，Ubuntu Runner 上 Host 构建与 Release 均通过。
 - 产物：`DD-Remote-Host-0.4.1-opt1-opt-android.apk`（48.6 MB，versionCode 12，versionName `0.4.1-opt1`，minSdk 33 / targetSdk 35）。
-- APK SHA-256：`16f15f5bb81662aaf50b563dd23cffeb4216bd506fcc157026a67ccdc64ef952`。
+- APK SHA-256：`a62c1b5362bf6710c56b90b1304af84ec64165f25ea42b8737cd9d22186a79c1`。
 - 签名证书 SHA-256：`24df8d1594d32c97c6d6b7fdbf045aeba25fe784c1d66aacabedd503358cc50e`（与官方证书不同）。
 - 本仓库 CI 只覆盖编译与打包；未在真机上自动验证高码率吞吐、延迟体感与免密重连，需在手机上实测确认。控制端原有 0.4.1 的 `lock.required=false` 流程与空 `X-DD-Unlock` 路径已按源码逐行核对。
