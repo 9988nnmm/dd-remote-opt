@@ -59,8 +59,8 @@
 
 ### 构建记录（本地定制首次构建）
 
-- 代码提交：`74268fd5`（后续文档提交 `9d137363` 重新触发构建）；CI 运行 `52138023874`（run #5），Ubuntu Runner 上 Host 构建与 Release 均通过。
-- 产物：`DD-Remote-Host-0.4.1-opt1-opt-android.apk`（48.6 MB，versionCode 12，versionName `0.4.1-opt1`，minSdk 33 / targetSdk 35）。
-- 最新 Release 产物 SHA-256：`4c120aca123d409fb84f6dcce1a6e33ce3a578c395f0b95dfde3f01d5d124be2`（同一份 Host 代码重复构建会因签名/时间戳字节不同而改变 hash）。
+- 代码提交：`db7e61b4`（v0.4.1-opt2，含帧率优先修复）；CI 运行 `52142089399`（run #6），Ubuntu Runner 上 Host 构建与 Release 均通过。
+- 产物：`DD-Remote-Host-0.4.1-opt2-opt-android.apk`（48.6 MB，versionCode 13，versionName `0.4.1-opt2`，minSdk 33 / targetSdk 35）。
+- 最新 Release 产物 SHA-256：`a92bdb2c4d0d2a863aecd6c7bc95bac30c0cc46246afeebd24aabf7c0425dbe7`（同一份 Host 代码重复构建会因签名/时间戳字节不同而改变 hash）。
 - 签名证书 SHA-256：`24df8d1594d32c97c6d6b7fdbf045aeba25fe784c1d66aacabedd503358cc50e`（与官方证书不同）。
 - 本仓库 CI 只覆盖编译与打包；未在真机上自动验证高码率吞吐、延迟体感与免密重连，需在手机上实测确认。控制端原有 0.4.1 的 `lock.required=false` 流程与空 `X-DD-Unlock` 路径已按源码逐行核对。
